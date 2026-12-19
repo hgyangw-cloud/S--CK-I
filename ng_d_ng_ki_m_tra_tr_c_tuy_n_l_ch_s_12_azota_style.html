@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kiểm tra Trực tuyến - Lịch sử 12 (CK1 2026-2027)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    html {
+      scroll-behavior: smooth;
+    }
+    /* Custom scrollbar for sidebar */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background-color: #cbd5e1;
+      border-radius: 9999px;
+    }
+    /* Radio circle transition */
+    .tf-btn {
+      transition: all 0.15s ease;
+    }
+    .tf-btn:active {
+      transform: scale(0.95);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- HEADER CỐ ĐỊNH -->
+  <header class="sticky top-0 z-40 bg-white border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Logo & Tiêu đề -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-700 text-white flex items-center justify-center font-extrabold text-sm sm:text-base shrink-0 shadow-sm">
+          AZ
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">Lịch sử 12 — CK1 (2026-2027)</h1>
+          <div class="flex items-center gap-2 text-xs text-slate-500">
+            <span id="examCodeBadge" class="inline-flex items-center px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 font-semibold border border-blue-200">MĐ: 101</span>
+            <span id="headerProgress" class="hidden sm:inline">Đã làm: 0/40</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Đồng hồ & Nút nộp bài -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div id="timerBox" class="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-800 font-mono font-bold text-sm sm:text-base">
+          <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/>
+          </svg>
+          <span id="timerDisplay">45:00</span>
+        </div>
+
+        <button id="submitBtn" onclick="openConfirmSubmit()" class="px-3 sm:px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 active:bg-blue-900 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
+          Nộp bài
+        </button>
+
+        <!-- Nút mở Drawer danh sách câu trên Mobile -->
+        <button id="mobileNavBtn" onclick="toggleDrawer(true)" class="lg:hidden p-2 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50" title="Danh sách câu hỏi">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- THANH CÔNG CỤ CẤU HÌNH ĐỀ -->
+    <div class="bg-slate-50 border-t border-slate-200">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex flex-wrap items-center gap-2">
+        <button onclick="shuffleQuestions()" class="config-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-blue-500 hover:text-blue-700 text-xs sm:text-sm font-medium text-slate-700 shadow-xs transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+          Đổi thứ tự câu
+        </button>
+
+        <button onclick="shuffleOptions()" class="config-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-blue-500 hover:text-blue-700 text-xs sm:text-sm font-medium text-slate-700 shadow-xs transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/>
+          </svg>
+          Đổi thứ tự đáp án
+        </button>
+
+        <button onclick="openSubExamModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 border border-blue-200 hover:bg-blue-100 text-xs sm:text-sm font-semibold text-blue-700 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+          </svg>
+          Tạo đề con
+        </button>
+
+        <button id="retakeBtnTop" onclick="retakeSameExam()" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-xs sm:text-sm font-semibold text-white transition">
+          Làm lại đề này
+        </button>
+
+        <div id="toastMsg" class="ml-auto text-xs font-medium text-blue-700 hidden sm:block"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- NỘI DUNG CHÍNH -->
+  <div class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-6 flex gap-6 items-start">
+
+    <!-- CỘT TRÁI: ĐỀ BÀI -->
+    <main class="flex-1 min-w-0 space-y-6 pb-20">
+
+      <!-- KẾT QUẢ CHẤM ĐIỂM (Chỉ hiện sau khi nộp bài) -->
+      <section id="resultBanner" class="hidden bg-white rounded-2xl border border-blue-200 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+          <div>
+            <span class="inline-block px-2.5 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-bold mb-2">KẾT QUẢ BÀI LÀM</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Điểm của bạn: <span id="scoreValue" class="text-blue-700">0.00</span> / 10</h2>
+            <p class="text-sm text-slate-500 mt-1" id="resultMeta">Mã đề: 101 • Thời gian làm: --:--</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="retakeSameExam()" class="px-4 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold shadow-sm transition">
+              Làm lại đề này
+            </button>
+            <button onclick="openSubExamModal()" class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-sm font-semibold transition">
+              Tạo đề con mới
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+            <div class="text-xs font-medium text-slate-500">Phần I (Trắc nghiệm)</div>
+            <div class="text-lg font-bold text-slate-900 mt-0.5"><span id="p1CorrectCount" class="text-emerald-600">0</span> / <span id="p1TotalCount">28</span> câu đúng</div>
+            <div class="text-xs text-slate-500 mt-0.5">Điểm Phần I: <span id="p1Score" class="font-semibold text-slate-700">0.00</span>đ</div>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+            <div class="text-xs font-medium text-slate-500">Phần II (Đúng / Sai)</div>
+            <div class="text-lg font-bold text-slate-900 mt-0.5"><span id="p2CorrectCount" class="text-emerald-600">0</span> / <span id="p2TotalCount">48</span> ý đúng</div>
+            <div class="text-xs text-slate-500 mt-0.5">Điểm Phần II: <span id="p2Score" class="font-semibold text-slate-700">0.00</span>đ</div>
+          </div>
+          <div class="rounded-xl bg-blue-50 border border-blue-100 p-3.5">
+            <div class="text-xs font-medium text-blue-700">Cách tính điểm</div>
+            <div class="text-xs text-blue-900 mt-1 leading-relaxed">
+              Thang 10 điểm: Phần I chiếm tối đa <strong>5.0 điểm</strong> (chia đều số câu), Phần II chiếm tối đa <strong>5.0 điểm</strong> (chia đều số ý đúng).
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PHẦN I -->
+      <section id="part1Section" class="space-y-4">
+        <div class="flex items-center justify-between bg-blue-700 text-white rounded-2xl px-4 sm:px-5 py-3 shadow-sm">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold uppercase tracking-wide">Phần I. Trắc nghiệm nhiều lựa chọn</h2>
+            <p class="text-xs text-blue-100 mt-0.5">Thí sinh chọn một phương án đúng nhất (A, B, C hoặc D).</p>
+          </div>
+          <span id="part1Badge" class="text-xs font-bold bg-white/20 px-2.5 py-1 rounded-full shrink-0">28 câu</span>
+        </div>
+        <div id="part1Container" class="space-y-4"></div>
+      </section>
+
+      <!-- PHẦN II -->
+      <section id="part2Section" class="space-y-4 pt-2">
+        <div class="flex items-center justify-between bg-blue-700 text-white rounded-2xl px-4 sm:px-5 py-3 shadow-sm">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold uppercase tracking-wide">Phần II. Câu trắc nghiệm đúng sai</h2>
+            <p class="text-xs text-blue-100 mt-0.5">Trong mỗi ý a), b), c), d), thí sinh chọn <strong>Đúng</strong> hoặc <strong>Sai</strong>.</p>
+          </div>
+          <span id="part2Badge" class="text-xs font-bold bg-white/20 px-2.5 py-1 rounded-full shrink-0">12 câu</span>
+        </div>
+        <div id="part2Container" class="space-y-4"></div>
+      </section>
+    </main>
+
+    <!-- CỘT PHẢI: SIDEBAR DANH SÁCH CÂU HỎI (Desktop) -->
+    <aside class="hidden lg:block w-72 xl:w-80 shrink-0 sticky top-32">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 max-h-[calc(100vh-9.5rem)] flex flex-col">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+          <h3 class="font-bold text-slate-900 text-sm">Danh sách câu hỏi</h3>
+          <span id="sidebarProgress" class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full">0 / 40</span>
+        </div>
+
+        <div class="flex-1 overflow-y-auto custom-scroll py-3 space-y-4 pr-1" id="desktopNavContent"></div>
+
+        <div class="pt-3 border-t border-slate-100 space-y-2.5">
+          <div class="flex items-center justify-between text-xs text-slate-500">
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-100 border border-slate-300"></span>Chưa làm</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-blue-600"></span>Đã xong</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-600"></span>Đúng</span>
+          </div>
+          <button onclick="openConfirmSubmit()" id="sidebarSubmitBtn" class="w-full py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold shadow-sm transition">
+            Nộp bài ngay
+          </button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- DRAWER DANH SÁCH CÂU HỎI (Mobile / Tablet) -->
+  <div id="mobileDrawer" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-[1px]" onclick="toggleDrawer(false)"></div>
+    <div class="absolute right-0 top-0 bottom-0 w-80 max-w-[85vw] bg-white shadow-2xl flex flex-col">
+      <div class="px-4 py-3.5 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-slate-900 text-sm">Danh sách câu hỏi</h3>
+          <p class="text-xs text-slate-500" id="mobileSidebarProgress">Đã hoàn thành: 0/40</p>
+        </div>
+        <button onclick="toggleDrawer(false)" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="flex-1 overflow-y-auto custom-scroll p-4 space-y-4" id="mobileNavContent"></div>
+      <div class="p-4 border-t border-slate-200">
+        <button onclick="toggleDrawer(false); openConfirmSubmit();" id="mobileDrawerSubmitBtn" class="w-full py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold shadow-sm transition">
+          Nộp bài
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: TẠO ĐỀ CON -->
+  <div id="subExamModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-900/45 backdrop-blur-[1px]" onclick="closeSubExamModal()"></div>
+    <div class="relative bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden border border-slate-200">
+      <div class="px-5 py-4 bg-blue-700 text-white flex items-center justify-between">
+        <h3 class="font-bold text-base">Tạo đề con ngẫu nhiên</h3>
+        <button onclick="closeSubExamModal()" class="p-1 rounded-lg hover:bg-white/20 text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p class="text-sm text-slate-600">Chọn số lượng câu hỏi muốn trích xuất ngẫu nhiên từ ngân hàng gốc để tạo một mã đề mới.</p>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Phần I (tối đa <span id="maxP1Label">28</span>)</label>
+            <input id="inputP1Count" type="number" min="0" max="28" value="10" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Phần II (tối đa <span id="maxP2Label">12</span>)</label>
+            <input id="inputP2Count" type="number" min="0" max="12" value="4" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-semibold" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Thời gian làm bài (phút)</label>
+          <input id="inputDuration" type="number" min="5" max="180" value="45" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-semibold" />
+        </div>
+        <div class="space-y-2 pt-1">
+          <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+            <input id="chkShuffleQ" type="checkbox" checked class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500" />
+            Xáo trộn thứ tự câu hỏi
+          </label>
+          <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+            <input id="chkShuffleOpt" type="checkbox" checked class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500" />
+            Xáo trộn thứ tự đáp án (A/B/C/D & a/b/c/d)
+          </label>
+        </div>
+        <div id="subExamError" class="hidden text-xs font-medium text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2"></div>
+      </div>
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+        <button onclick="closeSubExamModal()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-sm font-semibold hover:bg-slate-50">Hủy</button>
+        <button onclick="createSubExam()" class="px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold shadow-sm">Tạo đề ngay</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: XÁC NHẬN NỘP BÀI -->
+  <div id="confirmSubmitModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-900/45 backdrop-blur-[1px]" onclick="closeConfirmSubmit()"></div>
+    <div class="relative bg-white rounded-2xl shadow-xl w-full max-w-sm overflow-hidden border border-slate-200">
+      <div class="p-5 text-center space-y-3">
+        <div class="w-12 h-12 rounded-full bg-blue-50 text-blue-700 flex items-center justify-center mx-auto">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a10 10 0 11-20 0 10 10 0 0120 0z"/>
+          </svg>
+        </div>
+        <h3 class="text-lg font-bold text-slate-900">Xác nhận nộp bài?</h3>
+        <p id="confirmSubmitText" class="text-sm text-slate-600 leading-relaxed"></p>
+      </div>
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex gap-2 justify-center">
+        <button onclick="closeConfirmSubmit()" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-sm font-semibold hover:bg-slate-50">Kiểm tra lại</button>
+        <button onclick="submitExam(false)" class="flex-1 px-4 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold shadow-sm">Nộp bài</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       NGÂN HÀNG CÂU HỎI & LOGIC ỨNG DỤNG
+       ========================================================= -->
+  <script>
+    /**
+     * NGÂN HÀNG CÂU HỎI GỐC (Dễ dàng thêm/sửa trực tiếp tại đây)
+     * - part1: Trắc nghiệm nhiều lựa chọn (A, B, C, D)
+     * - part2: Đúng/Sai dạng bảng (mỗi câu gồm prompt + 4 statements)
+     */
+    const QUESTION_BANK = {
+      part1: [
+        {
+          id: "P1_01",
+          question: "Những nước sáng lập ASEAN gồm:",
+          options: [
+            { id: "A", text: "Thái Lan, Inđônêxia, Philippin, Việt Nam, Lào." },
+            { id: "B", text: "Thái Lan, Inđônêxia, Philippin, Singapo, Lào." },
+            { id: "C", text: "Thái Lan, Inđônêxia, Philippin, Singapo, Malaixia." },
+            { id: "D", text: "Thái Lan, Đôngtimo, Philippin, Singapo, Malaysia." }
+          ],
+          correct: "C",
+          explanation: "Ngày 8/8/1967, ASEAN được thành lập tại Băng Cốc (Thái Lan) với 5 nước sáng lập: Thái Lan, In-đô-nê-xi-a, Phi-líp-pin, Xin-ga-po và Ma-lai-xi-a."
+        },
+        {
+          id: "P1_02",
+          question: "Hiệp hội các quốc gia Đông Nam Á (ASEAN) ra đời trong bối cảnh:",
+          options: [
+            { id: "A", text: "khi Mĩ bắt đầu chiến tranh xâm lược Việt Nam." },
+            { id: "B", text: "khi Mĩ đã rút khỏi cuộc chiến tranh xâm lược Việt Nam." },
+            { id: "C", text: "nhiều nước muốn hạn chế ảnh hưởng của các cường quốc bên ngoài." },
+            { id: "D", text: "sau khi các nước đã phát triển mạnh." }
+          ],
+          correct: "C",
+          explanation: "Các nước Đông Nam Á thành lập ASEAN để hợp tác phát triển kinh tế - xã hội, đồng thời hạn chế ảnh hưởng của các cường quốc bên ngoài trong bối cảnh Chiến tranh lạnh."
+        },
+        {
+          id: "P1_03",
+          question: "Đến năm 2025, số nước thành viên tổ chức của ASEAN là:",
+          options: [
+            { id: "A", text: "11 nước." },
+            { id: "B", text: "6 nước." },
+            { id: "C", text: "8 nước." },
+            { id: "D", text: "10 nước." }
+          ],
+          correct: "A",
+          explanation: "Tháng 10/2025, Đông Timor (Timor-Leste) chính thức trở thành thành viên thứ 11 của ASEAN."
+        },
+        {
+          id: "P1_04",
+          question: "Tháng 8 - 1967, Hiệp hội các quốc gia Đông Nam Á (ASEAN) được thành lập là biểu hiện rõ nét của xu thế nào?",
+          options: [
+            { id: "A", text: "Toàn cầu hóa." },
+            { id: "B", text: "Liên kết khu vực." },
+            { id: "C", text: "Hòa hoãn Đông - Tây." },
+            { id: "D", text: "Đa cực, nhiều trung tâm." }
+          ],
+          correct: "B",
+          explanation: "ASEAN là tổ chức hợp tác khu vực của các nước Đông Nam Á, phản ánh rõ nét xu thế liên kết khu vực trên thế giới."
+        },
+        {
+          id: "P1_05",
+          question: "Yếu tố nào có ý nghĩa quyết định đến quá trình mở rộng thành viên của ASEAN?",
+          options: [
+            { id: "A", text: "Chiến tranh lạnh chấm dứt." },
+            { id: "B", text: "Xu thế hòa hoãn Đông Tây." },
+            { id: "C", text: "Nhu cầu hợp tác của các nước trong khu vực." },
+            { id: "D", text: "Vấn đề Campuchia được giải quyết." }
+          ],
+          correct: "C",
+          explanation: "Theo đáp án đề cương của bạn, yếu tố có ý nghĩa quyết định đến quá trình mở rộng thành viên của ASEAN là nhu cầu hợp tác của các nước trong khu vực."
+        },
+        {
+          id: "P1_06",
+          question: "Đâu là nguyên nhân đã thúc đẩy Việt Nam gia nhập tổ chức ASEAN?",
+          options: [
+            { id: "A", text: "Quan hệ ASEAN và Việt Nam chuyển sang đối thoại, hợp tác." },
+            { id: "B", text: "Đây nội dung trong chính sách đối ngoại được Liên Xô đồng ý." },
+            { id: "C", text: "Tất cả các nước Đông Nam Á đã gia nhập vào tổ chức ASEAN." },
+            { id: "D", text: "Tổ chức ASEAN phù hợp với yêu cầu phát triển của Việt Nam." }
+          ],
+          correct: "D",
+          explanation: "Việt Nam gia nhập ASEAN (7/1995) xuất phát từ nguyên nhân chủ yếu là tổ chức này phù hợp với đường lối đổi mới, mở rộng hội nhập và yêu cầu phát triển đất nước."
+        },
+        {
+          id: "P1_07",
+          question: "Trong quá trình phát triển, Cộng đồng ASEAN phải đối mặt với thách thức nào?",
+          options: [
+            { id: "A", text: "sự đa dạng chính trị." },
+            { id: "B", text: "chính trị ổn định." },
+            { id: "C", text: "kinh tế phát triển." },
+            { id: "D", text: "các nước đồng tình, ủng hộ." }
+          ],
+          correct: "A",
+          explanation: "Sự đa dạng về chế độ chính trị, trình độ phát triển kinh tế và văn hóa - xã hội là thách thức lớn trong quá trình liên kết của Cộng đồng ASEAN."
+        },
+        {
+          id: "P1_08",
+          question: "Ý tưởng thành lập cộng đồng ASEAN bắt đầu xuất hiện khi nào?",
+          options: [
+            { id: "A", text: "Tuyên bố Băng Cốc (1967)." },
+            { id: "B", text: "Tuyên bố Kua-la-lăm-pơ (2015)." },
+            { id: "C", text: "Hội nghị cấp cao ASEAN (1997)." },
+            { id: "D", text: "Hiến chương ASEAN (2007)." }
+          ],
+          correct: "A",
+          explanation: "Theo đáp án đề cương của bạn, ý tưởng thành lập Cộng đồng ASEAN bắt đầu xuất hiện từ Tuyên bố Băng Cốc (1967)."
+        },
+        {
+          id: "P1_09",
+          question: "Ba trụ cột của Cộng đồng ASEAN là:",
+          options: [
+            { id: "A", text: "Cộng đồng Chính trị - an ninh, Cộng đồng Kinh tế, Cộng đồng Văn hóa - xã hội." },
+            { id: "B", text: "Cộng đồng Chính trị - an ninh, Cộng đồng Kinh tế, Cộng đồng Khoa học - công nghệ." },
+            { id: "C", text: "Cộng đồng Kinh tế, Cộng đồng Văn hóa - xã hội, Cộng đồng Môi trường." },
+            { id: "D", text: "Cộng đồng Chính trị - an ninh, Cộng đồng Kinh tế, Cộng đồng Giáo dục - đào tạo." }
+          ],
+          correct: "A",
+          explanation: "Cộng đồng ASEAN được xây dựng dựa trên 3 trụ cột: APSC (Chính trị - An ninh), AEC (Kinh tế) và ASCC (Văn hóa - Xã hội)."
+        },
+        {
+          id: "P1_10",
+          question: "Cộng đồng Chính trị - An ninh ASEAN có những ưu điểm gì?",
+          options: [
+            { id: "A", text: "Thúc đẩy hợp tác kinh tế và phòng chống tội phạm." },
+            { id: "B", text: "Giải quyết các quyền và bình đẳng xã hội." },
+            { id: "C", text: "Đảm bảo quyền lợi phát triển con người." },
+            { id: "D", text: "Thúc đẩy hợp tác an ninh và phòng chống khủng bố." }
+          ],
+          correct: "D",
+          explanation: "Cộng đồng Chính trị - An ninh (APSC) tập trung vào hòa bình, ổn định, hợp tác an ninh và phòng chống khủng bố, tội phạm xuyên quốc gia."
+        },
+        {
+          id: "P1_11",
+          question: "Tầm nhìn ASEAN sau năm 2025 bổ sung những nội dung hợp tác mới nào?",
+          options: [
+            { id: "A", text: "Hợp tác phát triển cơ sở hạ tầng, thương mại điện tử, chuyển đổi số." },
+            { id: "B", text: "Hợp tác về chuyển đổi số, phát triển nền kinh tế số, kinh tế xanh..." },
+            { id: "C", text: "Đẩy mạnh hợp tác bảo vệ quyền của nhóm đối tượng yếu thế." },
+            { id: "D", text: "Bảo vệ phụ nữ, trẻ em, người già, người khuyết tật, người lao động di cư." }
+          ],
+          correct: "B",
+          explanation: "Tầm nhìn Cộng đồng ASEAN sau năm 2025 chú trọng các lĩnh vực mới như chuyển đổi số, kinh tế số, kinh tế xanh và phát triển bền vững."
+        },
+        {
+          id: "P1_12",
+          question: "Cộng đồng ASEAN cần làm gì để giải quyết vấn đề biển Đông hiện nay?",
+          options: [
+            { id: "A", text: "Sự đồng thuận giữa các quốc gia và vai trò trung tâm của ASEAN." },
+            { id: "B", text: "Lợi dụng mâu thuẫn giữa các nước lớn về vấn đề biển Đông." },
+            { id: "C", text: "Thực hiện chiến lược phát triển kinh tế biển." },
+            { id: "D", text: "Phát huy tinh thần đoàn kết của nhân dân trong khu vực." }
+          ],
+          correct: "A",
+          explanation: "Để giải quyết hiệu quả vấn đề Biển Đông, ASEAN cần duy trì sự đoàn kết, đồng thuận và phát huy vai trò trung tâm trong khu vực."
+        },
+        {
+          id: "P1_13",
+          question: "Đâu không phải là nguyên tắc trong quan hệ các nước ASEAN được nêu ra ở Hiệp ước Bali (2/1976)?",
+          options: [
+            { id: "A", text: "Bình đẳng chủ quyền giữa các quốc gia, các dân tộc." },
+            { id: "B", text: "Tôn trọng chủ quyền và toàn vẹn lãnh thổ các nước." },
+            { id: "C", text: "Không can thiệp vào công việc nội bộ của nhau." },
+            { id: "D", text: "Giải quyết các tranh chấp bằng biện pháp hòa bình." }
+          ],
+          correct: "A",
+          explanation: "Các phương án B, C, D là những nguyên tắc cơ bản của Hiệp ước Bali (1976). Phương án A là nguyên tắc của Hiến chương Liên hợp quốc."
+        },
+        {
+          id: "P1_14",
+          question: "Điểm giống nhau giữa Cộng đồng Chính trị - An ninh ASEAN và Cộng đồng Kinh tế ASEAN là:",
+          options: [
+            { id: "A", text: "nhằm mục đích bảo vệ hoà bình, ổn định lâu dài và cùng thịnh vượng trong khu vực." },
+            { id: "B", text: "có một số nội dung chính là bảo đảm bền vững về môi trường và phát triển con người." },
+            { id: "C", text: "nhằm nâng hợp tác chính trị - an ninh lên một nấc thang mới cao hơn và chặt chẽ hơn." },
+            { id: "D", text: "tạo ra thị trường và cơ chế sản xuất chung trong đó có sự lưu chuyển tự do của hàng hoá." }
+          ],
+          correct: "A",
+          explanation: "Mục tiêu chung của các trụ cột Cộng đồng ASEAN đều hướng tới hòa bình, ổn định lâu dài và sự thịnh vượng chung của khu vực."
+        },
+        {
+          id: "P1_15",
+          question: "Nội dung nào sau đây là điểm khác nhau giữa Cộng đồng Văn hoá – xã hội ASEAN so với Cộng đồng Kinh tế ASEAN?",
+          options: [
+            { id: "A", text: "nhằm mục đích bảo vệ hoà bình, ổn định lâu dài và cùng thịnh vượng trong khu vực." },
+            { id: "B", text: "có một số nội dung chính là bảo đảm bền vững về môi trường và phát triển con người." },
+            { id: "C", text: "nhằm nâng hợp tác chính trị - an ninh lên một nấc thang mới cao hơn và chặt chẽ hơn." },
+            { id: "D", text: "tạo ra thị trường và cơ chế sản xuất chung trong đó có sự lưu chuyển tự do của hàng hoá." }
+          ],
+          correct: "B",
+          explanation: "Cộng đồng Văn hóa - Xã hội (ASCC) tập trung vào phát triển con người, phúc lợi xã hội và bảo vệ môi trường bền vững."
+        },
+        {
+          id: "P1_16",
+          question: "Những địa phương giành được chính quyền sớm nhất trong cả nước trong Tổng khởi nghĩa tháng Tám năm 1945 là:",
+          options: [
+            { id: "A", text: "Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam." },
+            { id: "B", text: "Thái Nguyên, Bắc Giang, Hải Dương, Hà Nội." },
+            { id: "C", text: "Hà Nội, Huế, Sài Gòn, Quảng Nam, Đà Nẵng." },
+            { id: "D", text: "Cao Bằng, Hà Giang, Bắc Giang, Hải Dương." }
+          ],
+          correct: "A",
+          explanation: "Ngày 18/8/1945, 4 tỉnh giành được chính quyền sớm nhất cả nước là Bắc Giang, Hải Dương, Hà Tĩnh và Quảng Nam."
+        },
+        {
+          id: "P1_17",
+          question: "Một trong những địa phương giành chính quyền sau cùng trong Tổng khởi nghĩa tháng Tám năm 1945 là:",
+          options: [
+            { id: "A", text: "Bến Tre." },
+            { id: "B", text: "Bình Định." },
+            { id: "C", text: "Hà Tiên." },
+            { id: "D", text: "Cần Thơ." }
+          ],
+          correct: "C",
+          explanation: "Ngày 28/8/1945, Đồng Nai Thượng và Hà Tiên là hai tỉnh cuối cùng giành được chính quyền trong Tổng khởi nghĩa tháng Tám."
+        },
+        {
+          id: "P1_18",
+          question: "Ngày 13/8/1945, Trung ương Đảng và Tổng bộ Việt Minh đã thông qua quyết định nào dưới đây?",
+          options: [
+            { id: "A", text: "Quyết định khởi nghĩa ở Hà Nội." },
+            { id: "B", text: "Đã phát động cao trào kháng Nhật." },
+            { id: "C", text: "Thống nhất lực lượng vũ trang Việt Nam." },
+            { id: "D", text: "Phát lệnh Tổng khởi nghĩa trên cả nước." }
+          ],
+          correct: "D",
+          explanation: "Đêm 13/8/1945, Ủy ban Khởi nghĩa toàn quốc được thành lập và ra Quân lệnh số 1, chính thức phát lệnh Tổng khởi nghĩa trong cả nước."
+        },
+        {
+          id: "P1_19",
+          question: "Hội nghị toàn quốc của Đảng Cộng sản Đông Dương họp ở Tân Trào (14-15/8/1945) đã thông qua kế hoạch nào sau đây?",
+          options: [
+            { id: "A", text: "Thống nhất các lực lượng vũ trang." },
+            { id: "B", text: "Quyết định khởi nghĩa ở Hà Nội." },
+            { id: "C", text: "Lãnh đạo toàn dân Tổng khởi nghĩa." },
+            { id: "D", text: "Giải phóng dân tộc trong năm 1945." }
+          ],
+          correct: "C",
+          explanation: "Hội nghị toàn quốc của Đảng ở Tân Trào (14-15/8/1945) quyết định phát động và thông qua kế hoạch lãnh đạo toàn dân Tổng khởi nghĩa."
+        },
+        {
+          id: "P1_20",
+          question: "Sự kiện nào sau đây đánh dấu nước Việt Nam Dân chủ Cộng hòa được thành lập?",
+          options: [
+            { id: "A", text: "Hồ Chí Minh đọc Tuyên ngôn độc lập (2/9/1945)." },
+            { id: "B", text: "Đại hội quốc dân họp ở Tân Trào (8/1945)." },
+            { id: "C", text: "Hội nghị đại biểu toàn quốc của Đảng (8/1945)." },
+            { id: "D", text: "Tiến hành Tổng tuyển cử bầu Quốc hội (1/1946)." }
+          ],
+          correct: "A",
+          explanation: "Ngày 2/9/1945, tại Quảng trường Ba Đình, Chủ tịch Hồ Chí Minh đọc Tuyên ngôn Độc lập khai sinh nước Việt Nam Dân chủ Cộng hòa."
+        },
+        {
+          id: "P1_21",
+          question: "Nội dung nào dưới đây là điều kiện khách quan thuận lợi cho Cách mạng tháng Tám nổ ra?",
+          options: [
+            { id: "A", text: "Chiến tranh thế giới thứ hai bùng nổ." },
+            { id: "B", text: "Phát xít Đức đầu hàng Đồng minh." },
+            { id: "C", text: "Mỹ ném bom nguyên tử xuống Nhật Bản." },
+            { id: "D", text: "Nhật đầu hàng Đồng minh vô điều kiện." }
+          ],
+          correct: "D",
+          explanation: "Tháng 8/1945, phát xít Nhật đầu hàng Đồng minh vô điều kiện, quân Nhật ở Đông Dương rệu rã tạo thời cơ khách quan 'ngàn năm có một'."
+        },
+        {
+          id: "P1_22",
+          question: "Sự kiện nào dưới đây đánh dấu chế độ phong kiến ở Việt Nam đã sụp đổ hoàn toàn?",
+          options: [
+            { id: "A", text: "Giành được chính quyền ở Hà Nội." },
+            { id: "B", text: "Khởi nghĩa thắng lợi trong cả nước." },
+            { id: "C", text: "Vua Bảo Đại tuyên bố thoái vị." },
+            { id: "D", text: "Hồ Chí Minh đọc Tuyên ngôn Độc lập." }
+          ],
+          correct: "C",
+          explanation: "Chiều ngày 30/8/1945, vua Bảo Đại đọc chiếu thoái vị, đánh dấu sự sụp đổ hoàn toàn của chế độ phong kiến Việt Nam."
+        },
+        {
+          id: "P1_23",
+          question: "Chiều ngày 16 – 8 – 1945, theo lệnh của Ủy ban khởi nghĩa, một đơn vị Giải phóng quân do Võ Nguyên Giáp chỉ huy, xuất phát từ Tân Trào tiến về giải phóng:",
+          options: [
+            { id: "A", text: "thị xã Cao Bằng." },
+            { id: "B", text: "thị xã Thái Nguyên." },
+            { id: "C", text: "thị xã Tuyên Quang." },
+            { id: "D", text: "thị xã Lào Cai." }
+          ],
+          correct: "B",
+          explanation: "Chiều 16/8/1945, lực lượng Giải phóng quân do Võ Nguyên Giáp chỉ huy xuất phát từ Tân Trào tiến về giải phóng thị xã Thái Nguyên."
+        },
+        {
+          id: "P1_24",
+          question: "Bản Tuyên Ngôn Độc Lập được Chủ tịch Hồ Chí Minh đọc tại:",
+          options: [
+            { id: "A", text: "Nhà hát lớn Hà Nội." },
+            { id: "B", text: "khu giải phóng Việt Bắc." },
+            { id: "C", text: "Dinh Độc Lập." },
+            { id: "D", text: "Quảng trường Ba Đình." }
+          ],
+          correct: "D",
+          explanation: "Bản Tuyên ngôn Độc lập được Chủ tịch Hồ Chí Minh đọc trước đồng bào cả nước tại Quảng trường Ba Đình (Hà Nội) ngày 2/9/1945."
+        },
+        {
+          id: "P1_25",
+          question: "Các đại biểu đều nhất trí tán thành chủ trương Tổng khởi nghĩa của Đảng, cử ra Ủy ban dân tộc giải phóng Việt Nam do Hồ Chí Minh làm Chủ tịch, đó là quyết định của:",
+          options: [
+            { id: "A", text: "Hội nghị toàn quốc của Đảng họp ở Tân Trào (15 - 8 - 1945)." },
+            { id: "B", text: "Đại hội quốc dân ở Tân Trào (16 - 8 - 1945)." },
+            { id: "C", text: "Đại hội Đảng lần thứ I ở Ma Cao (Trung Quốc) năm 1935." },
+            { id: "D", text: "Hội nghị Quân sự cách mạng Bắc Kì (4 - 1945)." }
+          ],
+          correct: "B",
+          explanation: "Đại hội Quốc dân họp tại Tân Trào (16-17/8/1945) tán thành chủ trương Tổng khởi nghĩa và cử ra Ủy ban Dân tộc Giải phóng Việt Nam do Hồ Chí Minh làm Chủ tịch."
+        },
+        {
+          id: "P1_26",
+          question: "Nội dung nào sau đây không phải là ý nghĩa của Cách mạng tháng Tám năm 1945?",
+          options: [
+            { id: "A", text: "Phá tan xiềng xích nô lệ của Pháp – Nhật và phong kiến, đem lại độc lập tự do cho dân tộc." },
+            { id: "B", text: "Mở ra một kỷ nguyên mới trong lịch sử dân tộc: độc lập dân tộc gắn liền với chủ nghĩa xã hội." },
+            { id: "C", text: "Buộc Pháp công nhận độc lập, chủ quyền, thống nhất và toàn vẹn lãnh thổ của Việt Nam." },
+            { id: "D", text: "Thắng lợi đầu tiên trong thời đại mới của một dân tộc nhược tiểu đã tự giải phóng khỏi ách đế quốc thực dân." }
+          ],
+          correct: "C",
+          explanation: "'Buộc Pháp công nhận độc lập, chủ quyền, thống nhất và toàn vẹn lãnh thổ' là ý nghĩa của Hiệp định Giơ-ne-vơ năm 1954, không phải Cách mạng tháng Tám 1945."
+        },
+        {
+          id: "P1_27",
+          question: "Ý nào không đúng về Cách mạng tháng Tám năm 1945 ở Việt Nam?",
+          options: [
+            { id: "A", text: "Nhiệm vụ: lật đổ sự thống trị của thực dân Pháp, phát xít Nhật và tay sai." },
+            { id: "B", text: "Lực lượng: công nhân, nông dân, tiểu tư sản, tư sản dân tộc, bộ phận trung và tiểu địa chủ..." },
+            { id: "C", text: "Lãnh đạo: giai cấp công nhân với đội tiên phong là Đảng Cộng sản Đông Dương." },
+            { id: "D", text: "Hình thức và phương pháp: có sự kết hợp giữa đấu tranh chính trị và đấu tranh vũ trang." }
+          ],
+          correct: "A",
+          explanation: "Từ sau ngày 9/3/1945 (Nhật đảo chính Pháp), thực dân Pháp đã đầu hàng Nhật; do đó đối tượng lật đổ trực tiếp trong Cách mạng tháng Tám là phát xít Nhật và tay sai."
+        },
+        {
+          id: "P1_28",
+          question: "Đâu không phải là ý nghĩa đối với thế giới của cách mạng tháng Tám năm 1945 ở Việt Nam?",
+          options: [
+            { id: "A", text: "Góp phần vào chiến thắng chủ nghĩa phát xít trong Chiến tranh thế giới thứ hai." },
+            { id: "B", text: "Chọc thủng khâu yếu nhất trong hệ thống thuộc địa, góp phần làm suy yếu chủ nghĩa đế quốc." },
+            { id: "C", text: "Góp phần cổ vũ các dân tộc thuộc địa và phụ thuộc đứng lên đấu tranh tự giải phóng." },
+            { id: "D", text: "Có ảnh hưởng đến công cuộc đấu tranh giải phóng dân tộc của In-đô-nê-xia và Lào." }
+          ],
+          correct: "D",
+          explanation: "D là phương án không đúng trong đề gốc vì Cách mạng tháng Tám ảnh hưởng trực tiếp đến Lào và Campuchia (Miên), không phải In-đô-nê-xia."
+        }
+      ],
+
+      part2: [
+        {
+          id: "P2_01",
+          prompt: "Đọc đoạn tư liệu sau đây về Tuyên bố Băng Cốc (ngày 8-8-1967):\n“Thứ ba, để thực hiện các tôn chỉ và mục đích của ASEAN, sẽ thiết lập bộ máy dưới đây: Hội nghị hằng năm của các Ngoại trưởng sẽ được tiến hành trên cơ sở luân phiên và được gọi là Hội nghị cấp Bộ trưởng ASEAN... Thứ tư, Hiệp hội này mở rộng cho tất cả các quốc gia ở khu vực Đông Nam Á tán thành tôn chỉ, nguyên tắc và mục đích nói trên tham gia”.",
+          statements: [
+            { id: "a", text: "ASEAN mở rộng cho tất cả các nước trong và ngoài khu vực Đông Nam Á.", correct: false },
+            { id: "b", text: "Hội nghị Ngoại trưởng là cơ chế quyền lực hàng đầu giải quyết các vấn đề của ASEAN.", correct: true },
+            { id: "c", text: "Hội nghị Ngoại trưởng diễn ra không theo định kì.", correct: false },
+            { id: "d", text: "Hiệp hội hoạt động trên cơ sở đồng thuận giữa các quốc gia.", correct: true }
+          ],
+          explanation: "ASEAN chỉ mở rộng cho các quốc gia ở khu vực Đông Nam Á (a sai). Hội nghị Ngoại trưởng họp định kì hằng năm (c sai)."
+        },
+        {
+          id: "P2_02",
+          prompt: "Đọc đoạn tư liệu sau đây về Mô hình hội nhập EU - ASEAN (PGS.TS. Đinh Công Tuấn):\n“Trong quá trình phát triển, EU luôn luôn giữ vững nguyên tắc đoàn kết, nhất trí, đó là bài học ASEAN... Bài học 45 năm qua của ASEAN cho thấy, chính sự tôn trọng lẫn nhau, không can thiệp vào công việc nội bộ của nhau và đồng thuận là nguyên tắc bảo đảm sự gắn kết giữa các quốc gia. Nếu rời bỏ nguyên tắc đó sẽ nảy sinh rất nhiều vấn đề, thậm chí có thể đưa đến chia rẽ...”.",
+          statements: [
+            { id: "a", text: "Trong quá trình phát triển, nếu EU luôn luôn giữ vững nguyên tắc đoàn kết, nhất trí theo đa số thì ASEAN hoạt động theo cơ chế đảm bảo sự đồng thuận dựa trên sự đoàn kết giữa tất cả các quốc gia thành viên.", correct: true },
+            { id: "b", text: "ASEAN là một Hiệp hội khá lỏng lẻo về mặt pháp lý, song lại chặt chẽ về nguyên tắc, tiến triển dần dần và biến chuyển linh hoạt trong từng giai đoạn cụ thể tạo nên thành công do phương thức vận hành đặc biệt: đó là sự bình đẳng và đồng thuận trong mọi quyết định.", correct: true },
+            { id: "c", text: "Đồng thuận là nguyên tắc nhằm bảo đảm không một quốc gia thành viên nào bị “gạt ra ngoài lề” trong những vấn đề quan trọng nhưng cũng tạo ra những hạn chế nhất định trong tiến trình phát triển ASEAN.", correct: true },
+            { id: "d", text: "Để hội nhập quốc tế sâu rộng và tiếp tục duy trì vai trò trung tâm của ASEAN trong khu vực thì cần xóa bỏ nguyên tắc đồng thuận mà xây dựng cộng đồng giống như mô hình EU.", correct: false }
+          ],
+          explanation: "Theo đáp án đã chỉnh sửa: ý a Đúng; tư liệu nêu rõ không được rời bỏ nguyên tắc đồng thuận vì sẽ gây chia rẽ (d sai)."
+        },
+        {
+          id: "P2_03",
+          prompt: "Khai thác thông tin và tư liệu về Quá trình phát triển từ ASEAN 5 đến ASEAN 10 (1967 - 1999):\n• 1967: ASEAN 5 (Thái Lan, Ma-lai-xi-a, In-đô-nê-xi-a, Xin-ga-po, Phi-líp-pin)\n• 1984: Bru-nây (thành viên thứ 6)\n• 1995: Việt Nam (thành viên thứ 7)\n• 1997: Lào và Mi-an-ma gia nhập\n• 1999: Cam-pu-chia (thành viên thứ 10)",
+          statements: [
+            { id: "a", text: "Để thực hiện mục tiêu mở rộng thành viên bao gồm tất cả các nước trong khu vực, ASEAN đã trải qua hành trình hơn 30 năm để đưa ASEAN 5 trở thành ASEAN 10.", correct: true },
+            { id: "b", text: "Quá trình mở rộng ASEAN phù hợp với mong muốn, lợi ích của mỗi thành viên, đảm bảo hoà bình, ổn định của cả khu vực, đồng thời nâng cao vị thế của Hiệp hội trên trường quốc tế.", correct: true },
+            { id: "c", text: "Việc Bru-nây tham gia ASEAN đã giúp cho tổ chức này lớn mạnh cả về quy mô, tiềm lực và tổ chức, giúp ASEAN trở thành một tổ chức khu vực vững mạnh.", correct: false },
+            { id: "d", text: "Việc các nước Đông Dương gia nhập ASEAN đã chấm dứt sự nghi kỵ, chia rẽ, đối đầu, mở ra một thời kỳ phát triển mới của hòa bình, ổn định, hợp tác và phát triển trong khu vực.", correct: true }
+          ],
+          explanation: "Từ 1967 đến 1999 là 32 năm (hơn 30 năm). Quá trình các nước Đông Dương (Việt Nam, Lào, Campuchia) gia nhập ASEAN mới là bước ngoặt chấm dứt đối đầu trong khu vực."
+        },
+        {
+          id: "P2_04",
+          prompt: "Đọc đoạn tư liệu sau đây (Tuyên bố Băng Cốc, ngày 8-8-1967):\n“Thứ ba, để thực hiện các tôn chỉ và mục đích của ASEAN, sẽ thiết lập bộ máy dưới đây: a) Hội nghị hàng năm của các Ngoại trưởng sẽ được tiến hành trên cơ sở luân phiên và được gọi là Hội nghị cấp Bộ trưởng ASEAN... Thứ tư, Hiệp hội này mở rộng cho tất cả các quốc gia ở khu vực Đông Nam Á tán thành tôn chỉ, nguyên tắc và mục đích nói trên tham gia”.",
+          statements: [
+            { id: "a", text: "ASEAN mở rộng cho tất cả các nước trong và ngoài khu vực Đông Nam Á.", correct: false },
+            { id: "b", text: "Hội nghị Ngoại trưởng là cơ chế quyền lực hàng đầu giải quyết các vấn đề của ASEAN.", correct: true },
+            { id: "c", text: "Hội nghị Ngoại trưởng diễn ra không theo định kì.", correct: false },
+            { id: "d", text: "Hiệp hội hoạt động trên cơ sở đồng thuận giữa các quốc gia.", correct: true }
+          ],
+          explanation: "ASEAN chỉ mở rộng cho các quốc gia ở khu vực Đông Nam Á và Hội nghị Ngoại trưởng được tiến hành định kì hằng năm."
+        },
+        {
+          id: "P2_05",
+          prompt: "Đọc đoạn tư liệu sau đây về ZOPFAN và SEANWFZ:\n“Trong thập niên 1990, các nước ASEAN đã xúc tiến việc thực hiện những mục tiêu của Tuyên bố ZOPFAN nhằm biến Đông Nam Á thành khu vực tự do, hoà bình và trung lập. Từ tháng 12-1987, Hội nghị cấp cao ASEAN-3 tại Ma-ni-la, các nước ASEAN đã khẳng định quyết tâm biến Đông Nam Á thành khu vực phi vũ khí hạt nhân. Sau đó, tại Hội nghị cấp cao ASEAN-5 ở Băng Cốc (12-1995), các nhà lãnh đạo ASEAN đã kí kết Hiệp ước Đông Nam Á không có vũ khí hạt nhân (SEANWFZ)”.",
+          statements: [
+            { id: "a", text: "Tuyên bố ZOPFAN có mục tiêu biến Đông Nam Á thành khu vực không có vũ khí hạt nhân.", correct: false },
+            { id: "b", text: "SEANWFZ là tên viết tắt của Hiệp ước Đông Nam Á không có vũ khí hạt nhân.", correct: true },
+            { id: "c", text: "SEANWFZ được kí kết vào tháng 12-1987 tại Ma-ni-la.", correct: false },
+            { id: "d", text: "Nội dung đoạn tư liệu trên phản ánh quá trình hợp tác an ninh và ngăn chặn phổ biến vũ khí hạt nhân ở Đông Nam Á của ASEAN.", correct: true }
+          ],
+          explanation: "ZOPFAN hướng tới khu vực hòa bình, tự do, trung lập (a sai). SEANWFZ được kí kết vào tháng 12/1995 tại Băng Cốc (c sai)."
+        },
+        {
+          id: "P2_06",
+          prompt: "Đọc đoạn tư liệu sau đây về Hội nghị cấp cao ASEAN-9 ở Bali (11/2003):\n“Tháng 11/2003, hội nghị cấp cao ASEAN-9 ở Bali (Indonesia) đã đưa ra lộ trình thực hiện Tầm nhìn ASEAN 2020, hướng tới Cộng đồng ASEAN đoàn kết, phát triển vững mạnh dựa trên ba trụ cột chính là hợp tác an ninh, kinh tế và văn hóa - xã hội”.",
+          statements: [
+            { id: "a", text: "Nội dung đoạn tư liệu trên hướng ASEAN thành Cộng đồng khu vực với ba trụ cột chính.", correct: true },
+            { id: "b", text: "Hội nghị cấp cao ASEAN-9 đưa ra lộ trình Tầm nhìn ASEAN trong giai đoạn mới ở thế kỉ XX.", correct: false },
+            { id: "c", text: "Năm 2003, lần đầu tiên khái niệm Cộng đồng an ninh ASEAN (ASC) được Indonesia đưa ra.", correct: true },
+            { id: "d", text: "Ý tưởng thành lập Cộng đồng ASEAN không vì sự phát triển và tăng cường hợp tác quốc tế.", correct: false }
+          ],
+          explanation: "Năm 2003 thuộc thế kỉ XXI (b sai). Cộng đồng ASEAN hướng tới sự đoàn kết, phát triển vững mạnh và tăng cường hợp tác quốc tế (d sai)."
+        },
+        {
+          id: "P2_07",
+          prompt: "Đọc đoạn tư liệu sau đây về Cộng đồng Kinh tế ASEAN (AEC):\n“ASEAN đang trên đà hội nhập mạnh mẽ khi thành lập Cộng đồng chung năm 2015. Trong ba trụ cột của Cộng đồng, thì “cột trụ” Cộng đồng Kinh tế ASEAN (AEC) là nội dung hội nhập quan trọng nhất. AEC ra đời là một bước ngoặt đánh dấu sự hội nhập khu vực một cách toàn diện của các nền kinh tế Đông Nam Á và đặt ra nhiều cơ hội đối với kinh tế các nước ASEAN, trong đó có Việt Nam”.",
+          statements: [
+            { id: "a", text: "Nội dung tư liệu khẳng định vai trò của Cộng đồng ASEAN được thành lập từ năm 2015.", correct: true },
+            { id: "b", text: "Nội dung tư liệu ghi nhận Cộng đồng Văn hóa – Xã hội ASEAN (ASCC) là nội dung hội nhập quan trọng nhất.", correct: false },
+            { id: "c", text: "Nền kinh tế Việt Nam có nhiều cơ hội hội nhập toàn diện với nền kinh tế các nước ASEAN.", correct: true },
+            { id: "d", text: "Cộng đồng Kinh tế ASEAN (AEC) là tổ chức hợp tác kinh tế - chính trị toàn diện.", correct: false }
+          ],
+          explanation: "Theo đoạn tư liệu, Cộng đồng Kinh tế ASEAN (AEC) là nội dung hội nhập quan trọng nhất (b sai) và là trụ cột hợp tác về kinh tế (d sai)."
+        },
+        {
+          id: "P2_08",
+          prompt: "Đọc đoạn tư liệu sau đây (Tuyên ngôn Độc lập, 1945):\n“Nước Việt Nam có quyền hưởng tự do và độc lập, và sự thực đã thành một nước tự do và độc lập. Toàn thể dân Việt Nam quyết đem tất cả tinh thần và lực lượng, tính mệnh và của cải để giữ vững quyền tự do và độc lập ấy”.",
+          statements: [
+            { id: "a", text: "Đoạn tư liệu trên khẳng định quyền tự quyết của dân tộc Việt Nam.", correct: false },
+            { id: "b", text: "Đoạn tư liệu trên khẳng định quyết tâm bảo vệ các quyền dân tộc cơ bản của Việt Nam.", correct: true },
+            { id: "c", text: "Đoạn tư liệu trên khẳng định quyết tâm bảo vệ quyền bình đẳng của dân tộc Việt Nam.", correct: false },
+            { id: "d", text: "Đoạn tư liệu trên khẳng định chủ quyền của dân tộc ta trên phương diện pháp lý và thực tiễn.", correct: true }
+          ],
+          explanation: "Theo đáp án đã chỉnh sửa: ý a Sai. Đoạn trích nhấn mạnh quyết tâm bảo vệ các quyền dân tộc cơ bản và chủ quyền trên phương diện pháp lý lẫn thực tiễn."
+        },
+        {
+          id: "P2_09",
+          prompt: "Đọc đoạn tư liệu sau đây (Hồ Chí Minh, Toàn tập, tập 7):\n“Cách mạng Tháng Tám thắng lợi đã làm cho chúng ta trở nên một bộ phận trong đại gia đình dân chủ thế giới. Cách mạng tháng Tám có ảnh hưởng trực tiếp và rất to đến hai dân tộc bạn là Miên và Lào. Cách mạng Tháng Tám thành công, nhân dân hai nước Miên, Lào cùng nổi lên chống đế quốc và đòi độc lập”.",
+          statements: [
+            { id: "a", text: "Cách mạng Tháng Tám có ảnh hưởng trực tiếp và rất to đến hai dân tộc bạn là Miên và Lào.", correct: true },
+            { id: "b", text: "Cách mạng tháng Tám năm 1945 thắng lợi là nguồn cổ vũ cho các quốc gia - dân tộc đang mất độc lập tự do ở châu Á, châu Phi và Mỹ La-tinh.", correct: true },
+            { id: "c", text: "Cách mạng tháng Tám năm 1945 thắng lợi mang tầm vóc thời đại, góp phần to lớn vào phong trào đấu tranh vì hòa bình, tiến bộ của nhân loại.", correct: true },
+            { id: "d", text: "Cách mạng tháng Tám năm 1945 thắng lợi mang tầm vóc thời đại, góp phần to lớn vào phong trào đấu tranh vì hòa bình, tiến bộ của nhân loại vì nó đã lật nhào ngai vàng phong kiến ngót chục thế kỉ ở đất nước ta.", correct: false }
+          ],
+          explanation: "Việc lật nhào chế độ phong kiến là ý nghĩa đối với dân tộc (trong nước), không phải lý do trực tiếp tạo nên tầm vóc thời đại quốc tế của Cách mạng tháng Tám (d sai)."
+        },
+        {
+          id: "P2_10",
+          prompt: "Đọc đoạn tư liệu sau đây (Hồ Chí Minh, Toàn tập, tập 6):\n“Chẳng những giai cấp lao động và nhân dân Việt Nam ta có thể tự hào, mà giai cấp lao động và những dân tộc bị áp bức nơi khác cũng có thể tự hào rằng: lần này là lần đầu tiên trong lịch sử cách mạng của các dân tộc thuộc địa và nửa thuộc địa, một Đảng mới 15 tuổi đã lãnh đạo cách mạng thành công, đã nắm chính quyền toàn quốc”.",
+          statements: [
+            { id: "a", text: "Đoạn tư liệu phản ánh ý nghĩa của Cách mạng tháng Tám (1945) ở Việt Nam.", correct: true },
+            { id: "b", text: "Cách mạng tháng Tám (1945) ở Việt Nam đã cổ vũ tinh thần đấu tranh chống thực dân của nhân dân các nước thuộc địa.", correct: true },
+            { id: "c", text: "Đảng Cộng sản Đông Dương có vai trò to lớn trong lãnh đạo Cách mạng tháng Tám thành công.", correct: true },
+            { id: "d", text: "Cách mạng tháng Tám (1945) ở Việt Nam chỉ có ý nghĩa với Việt Nam.", correct: false }
+          ],
+          explanation: "Cách mạng tháng Tám không chỉ có ý nghĩa to lớn đối với dân tộc Việt Nam mà còn có ý nghĩa quốc tế sâu sắc (d sai)."
+        },
+        {
+          id: "P2_11",
+          prompt: "Đọc đoạn tư liệu sau đây (Phạm Khắc Hòe, Từ triều đình Huế đến chiến khu Việt Bắc):\n“Bảo Đại đọc xong [chiếu thoái vị] thì trên kỳ đài cờ vàng của nhà vua từ từ hạ xuống và lá cờ nền đỏ thắm tươi long lanh 5 cánh sao vàng được kéo lên giữa những tiếng vỗ tay, những tiếng hoan hô như sấm,... Rồi ông Trần Huy Liệu đọc bản tuyên bố của Đoàn đại biểu Chính phủ, nêu rõ thắng lợi của Cách mạng tháng Tám là kết quả của hàng mấy chục năm tranh đấu anh dũng, kiên cường, bền bỉ của nhân dân cả nước, tuyên bố chấm dứt vĩnh viễn chế độ quân chủ,...”.",
+          statements: [
+            { id: "a", text: "Cách mạng tháng Tám (1945) đã chấm dứt chế độ quân chủ tồn tại hàng ngàn năm ở Việt Nam.", correct: true },
+            { id: "b", text: "Động lực của Cách mạng tháng Tám (1945) ở Việt Nam là quần chúng nhân dân.", correct: true },
+            { id: "c", text: "Cách mạng tháng Tám (1945) ở Việt Nam đã chấm dứt chế độ Quân chủ chuyên chế ở Việt Nam, thiết lập chế độ Quân chủ lập hiến.", correct: false },
+            { id: "d", text: "Vua Bảo Đại là vị vua cuối cùng của chế độ quân chủ ở Việt Nam.", correct: true }
+          ],
+          explanation: "Cách mạng tháng Tám chấm dứt chế độ quân chủ và thiết lập chế độ Dân chủ Cộng hòa, không phải Quân chủ lập hiến (c sai)."
+        },
+        {
+          id: "P2_12",
+          prompt: "Đọc đoạn tư liệu sau đây về ngày Mồng 2 tháng 9 năm 1945 (Những năm tháng không thể nào quên - Võ Nguyên Giáp):\n“Hà Nội tưng bừng màu đỏ. Một vùng trời bát ngát cờ đèn và hoa. Cờ bay đỏ những mái nhà, đỏ những rặng cây, đỏ những mặt hồ. Biểu ngữ bằng các thứ tiếng Việt, Pháp, Anh, Hoa, Nga chăng khắp đường phố “Nước VN của người VN”, “Đả đảo chủ nghĩa thực dân Pháp”, “Độc lập hay là chết”, “Ủng hộ Chính phủ lâm thời”, “Ủng hộ Chủ tịch HCM”, “Hoan nghênh phái bộ đồng minh””.",
+          statements: [
+            { id: "a", text: "Đoạn trích trên miêu tả lại nội dung của một tác phẩm văn học.", correct: false },
+            { id: "b", text: "Ngày 2 tháng 9 hàng năm được lấy làm ngày Lễ quốc khánh của toàn dân tộc trên thế giới.", correct: false },
+            { id: "c", text: "Hà Nội là nơi đầu tiên giành được chính quyền sớm nhất trong cả nước.", correct: false },
+            { id: "d", text: "Ngày 2 tháng 9 năm 1945 Chủ tịch HCM đọc bản tuyên ngôn độc lập khai sinh ra nước Việt Nam dân chủ Cộng Hòa.", correct: true }
+          ],
+          explanation: "Đoạn trích là hồi ký lịch sử (a sai); 2/9 là Quốc khánh của Việt Nam (b sai); 4 tỉnh giành chính quyền sớm nhất là Bắc Giang, Hải Dương, Hà Tĩnh, Quảng Nam (c sai)."
+        }
+      ]
+    };
+
+    // =========================================================
+    // TRẠNG THÁI ỨNG DỤNG
+    // =========================================================
+    let currentExam = {
+      code: "101",
+      durationMinutes: 45,
+      part1: [],
+      part2: []
+    };
+
+    let userAnswers = {
+      part1: {}, // { questionId: optionId }
+      part2: {}  // { questionId: { statementId: true | false } }
+    };
+
+    let isSubmitted = false;
+    let remainingSeconds = 45 * 60;
+    let timerInterval = null;
+    let elapsedSeconds = 0;
+
+    // Hàm tiện ích: Xáo trộn mảng (Fisher-Yates)
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // Sao chép sâu câu hỏi từ ngân hàng
+    function cloneExamFromBank(p1List, p2List, code = "101", durationMinutes = 45) {
+      return {
+        code,
+        durationMinutes,
+        part1: p1List.map(q => ({
+          ...q,
+          options: q.options.map(o => ({ ...o }))
+        })),
+        part2: p2List.map(q => ({
+          ...q,
+          statements: q.statements.map(s => ({ ...s }))
+        }))
+      };
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toastMsg");
+      if (!el) return;
+      el.textContent = msg;
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { el.textContent = ""; }, 2600);
+    }
+
+    // Khởi tạo đề mặc định
+    function initDefaultExam() {
+      currentExam = cloneExamFromBank(QUESTION_BANK.part1, QUESTION_BANK.part2, "101", 45);
+      userAnswers = { part1: {}, part2: {} };
+      isSubmitted = false;
+      resetTimer(45);
+      renderAll();
+    }
+
+    // =========================================================
+    // ĐỒNG HỒ ĐẾM NGƯỢC
+    // =========================================================
+    function resetTimer(minutes) {
+      clearInterval(timerInterval);
+      remainingSeconds = minutes * 60;
+      elapsedSeconds = 0;
+      updateTimerDisplay();
+      const box = document.getElementById("timerBox");
+      box.classList.remove("bg-red-50", "border-red-300", "text-red-700");
+      box.classList.add("bg-slate-100", "border-slate-200", "text-slate-800");
+
+      timerInterval = setInterval(() => {
+        if (isSubmitted) {
+          clearInterval(timerInterval);
+          return;
+        }
+        remainingSeconds--;
+        elapsedSeconds++;
+        if (remainingSeconds <= 0) {
+          remainingSeconds = 0;
+          updateTimerDisplay();
+          clearInterval(timerInterval);
+          submitExam(true);
+          return;
+        }
+        updateTimerDisplay();
+        if (remainingSeconds <= 300) {
+          box.classList.remove("bg-slate-100", "border-slate-200", "text-slate-800");
+          box.classList.add("bg-red-50", "border-red-300", "text-red-700");
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const m = Math.floor(remainingSeconds / 60).toString().padStart(2, "0");
+      const s = (remainingSeconds % 60).toString().padStart(2, "0");
+      document.getElementById("timerDisplay").textContent = `${m}:${s}`;
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, "0");
+      const s = (sec % 60).toString().padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    // =========================================================
+    // CẤU HÌNH ĐỀ: ĐỔI THỨ TỰ CÂU / ĐÁP ÁN / TẠO ĐỀ CON
+    // =========================================================
+    function shuffleQuestions() {
+      if (isSubmitted) return showToast("Hãy nhấn 'Làm lại đề này' để xáo trộn!");
+      currentExam.part1 = shuffleArray(currentExam.part1);
+      currentExam.part2 = shuffleArray(currentExam.part2);
+      renderAll();
+      showToast("Đã xáo trộn thứ tự câu hỏi!");
+    }
+
+    function shuffleOptions() {
+      if (isSubmitted) return showToast("Hãy nhấn 'Làm lại đề này' để xáo trộn!");
+      currentExam.part1.forEach(q => {
+        q.options = shuffleArray(q.options);
+      });
+      currentExam.part2.forEach(q => {
+        q.statements = shuffleArray(q.statements);
+      });
+      renderAll();
+      showToast("Đã xáo trộn thứ tự đáp án A/B/C/D và a/b/c/d!");
+    }
+
+    function openSubExamModal() {
+      document.getElementById("maxP1Label").textContent = QUESTION_BANK.part1.length;
+      document.getElementById("maxP2Label").textContent = QUESTION_BANK.part2.length;
+      document.getElementById("inputP1Count").max = QUESTION_BANK.part1.length;
+      document.getElementById("inputP2Count").max = QUESTION_BANK.part2.length;
+      document.getElementById("subExamError").classList.add("hidden");
+      document.getElementById("subExamModal").classList.remove("hidden");
+    }
+
+    function closeSubExamModal() {
+      document.getElementById("subExamModal").classList.add("hidden");
+    }
+
+    function createSubExam() {
+      const p1Count = parseInt(document.getElementById("inputP1Count").value, 10) || 0;
+      const p2Count = parseInt(document.getElementById("inputP2Count").value, 10) || 0;
+      const duration = Math.max(5, Math.min(180, parseInt(document.getElementById("inputDuration").value, 10) || 45));
+      const doShuffleQ = document.getElementById("chkShuffleQ").checked;
+      const doShuffleOpt = document.getElementById("chkShuffleOpt").checked;
+      const errEl = document.getElementById("subExamError");
+
+      if (p1Count <= 0 && p2Count <= 0) {
+        errEl.textContent = "Vui lòng chọn ít nhất 1 câu ở Phần I hoặc Phần II.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      if (p1Count > QUESTION_BANK.part1.length || p2Count > QUESTION_BANK.part2.length) {
+        errEl.textContent = `Số câu vượt quá ngân hàng gốc (tối đa ${QUESTION_BANK.part1.length} câu Phần I, ${QUESTION_BANK.part2.length} câu Phần II).`;
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      const p1Selected = shuffleArray(QUESTION_BANK.part1).slice(0, p1Count);
+      const p2Selected = shuffleArray(QUESTION_BANK.part2).slice(0, p2Count);
+      const randomCode = String(Math.floor(100 + Math.random() * 900));
+
+      currentExam = cloneExamFromBank(p1Selected, p2Selected, randomCode, duration);
+      if (doShuffleQ) {
+        currentExam.part1 = shuffleArray(currentExam.part1);
+        currentExam.part2 = shuffleArray(currentExam.part2);
+      }
+      if (doShuffleOpt) {
+        currentExam.part1.forEach(q => { q.options = shuffleArray(q.options); });
+        currentExam.part2.forEach(q => { q.statements = shuffleArray(q.statements); });
+      }
+
+      userAnswers = { part1: {}, part2: {} };
+      isSubmitted = false;
+      closeSubExamModal();
+      resetTimer(duration);
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      showToast(`Đã tạo đề con mới (MĐ: ${randomCode})`);
+    }
+
+    function retakeSameExam() {
+      userAnswers = { part1: {}, part2: {} };
+      isSubmitted = false;
+      resetTimer(currentExam.durationMinutes || 45);
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      showToast("Đã làm mới bài làm!");
+    }
+
+    // =========================================================
+    // RENDER GIAO DIỆN
+    // =========================================================
+    function renderAll() {
+      document.getElementById("examCodeBadge").textContent = `MĐ: ${currentExam.code}`;
+      document.getElementById("part1Badge").textContent = `${currentExam.part1.length} câu`;
+      document.getElementById("part2Badge").textContent = `${currentExam.part2.length} câu`;
+      document.getElementById("part1Section").classList.toggle("hidden", currentExam.part1.length === 0);
+      document.getElementById("part2Section").classList.toggle("hidden", currentExam.part2.length === 0);
+
+      document.getElementById("resultBanner").classList.toggle("hidden", !isSubmitted);
+      document.getElementById("submitBtn").classList.toggle("hidden", isSubmitted);
+      document.getElementById("sidebarSubmitBtn").classList.toggle("hidden", isSubmitted);
+      document.getElementById("mobileDrawerSubmitBtn").classList.toggle("hidden", isSubmitted);
+      document.getElementById("retakeBtnTop").classList.toggle("hidden", !isSubmitted);
+
+      renderPart1();
+      renderPart2();
+      updateSidebarAndProgress();
+    }
+
+    function renderPart1() {
+      const container = document.getElementById("part1Container");
+      const letters = ["A", "B", "C", "D"];
+      container.innerHTML = currentExam.part1.map((q, idx) => {
+        const selectedOptId = userAnswers.part1[q.id];
+        const isCorrect = isSubmitted && selectedOptId === q.correct;
+
+        const optionsHtml = q.options.map((opt, optIdx) => {
+          const displayLabel = letters[optIdx];
+          const isChosen = selectedOptId === opt.id;
+          const isRightAnswer = opt.id === q.correct;
+
+          let btnClass = "bg-white border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 text-slate-800";
+          let badgeClass = "bg-slate-100 text-slate-700 border-slate-200";
+          let statusIcon = "";
+
+          if (!isSubmitted) {
+            if (isChosen) {
+              btnClass = "bg-blue-50 border-blue-600 ring-1 ring-blue-600 text-blue-900";
+              badgeClass = "bg-blue-700 text-white border-blue-700";
+            }
+          } else {
+            if (isRightAnswer) {
+              btnClass = "bg-emerald-50 border-emerald-500 ring-1 ring-emerald-500 text-emerald-950";
+              badgeClass = "bg-emerald-600 text-white border-emerald-600";
+              statusIcon = `<span class="ml-auto text-emerald-700 font-bold text-xs shrink-0">✓ Đúng</span>`;
+            } else if (isChosen && !isRightAnswer) {
+              btnClass = "bg-red-50 border-red-500 ring-1 ring-red-500 text-red-950";
+              badgeClass = "bg-red-600 text-white border-red-600";
+              statusIcon = `<span class="ml-auto text-red-700 font-bold text-xs shrink-0">✗ Sai</span>`;
+            } else {
+              btnClass = "bg-slate-50 border-slate-200 text-slate-500 opacity-80";
+            }
+          }
+
+          return `
+            <button
+              type="button"
+              ${isSubmitted ? "disabled" : ""}
+              onclick="selectPart1('${q.id}', '${opt.id}')"
+              class="w-full text-left flex items-start gap-3 p-3 rounded-xl border transition cursor-pointer ${btnClass}"
+            >
+              <span class="w-7 h-7 rounded-lg border font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 ${badgeClass}">${displayLabel}</span>
+              <span class="text-sm sm:text-[15px] leading-relaxed flex-1">${escapeHtml(opt.text)}</span>
+              ${statusIcon}
+            </button>
+          `;
+        }).join("");
+
+        let explainHtml = "";
+        if (isSubmitted) {
+          const rightDisplayIdx = q.options.findIndex(o => o.id === q.correct);
+          const rightDisplayLetter = letters[rightDisplayIdx] || q.correct;
+          explainHtml = `
+            <div class="mt-4 rounded-xl p-3.5 text-sm border ${isCorrect ? "bg-emerald-50/70 border-emerald-200 text-emerald-900" : "bg-amber-50/80 border-amber-200 text-amber-950"}">
+              <div class="font-bold mb-1">
+                ${isCorrect ? "✓ Bạn trả lời chính xác!" : `✗ Đáp án đúng: ${rightDisplayLetter}`}
+              </div>
+              <div class="text-slate-700 leading-relaxed">${escapeHtml(q.explanation || "")}</div>
+            </div>
+          `;
+        }
+
+        return `
+          <article id="card-p1-${idx}" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 scroll-mt-32">
+            <div class="flex items-start gap-2.5 mb-3.5">
+              <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-blue-700 text-white text-xs font-bold shrink-0 mt-0.5">Câu ${idx + 1}</span>
+              <p class="text-sm sm:text-base font-semibold text-slate-900 leading-relaxed">${escapeHtml(q.question)}</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              ${optionsHtml}
+            </div>
+            ${explainHtml}
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderPart2() {
+      const container = document.getElementById("part2Container");
+      const subLetters = ["a", "b", "c", "d"];
+
+      container.innerHTML = currentExam.part2.map((q, idx) => {
+        const ansObj = userAnswers.part2[q.id] || {};
+
+        const rowsHtml = q.statements.map((st, stIdx) => {
+          const label = subLetters[stIdx] || String.fromCharCode(97 + stIdx);
+          const userVal = ansObj[st.id]; // true | false | undefined
+          const isAnswered = typeof userVal === "boolean";
+          const isRight = isSubmitted && userVal === st.correct;
+
+          // Trạng thái nút Đúng / Sai
+          let trueBtnClass = "border-slate-300 bg-white text-slate-500 hover:border-blue-500 hover:text-blue-700";
+          let falseBtnClass = "border-slate-300 bg-white text-slate-500 hover:border-blue-500 hover:text-blue-700";
+          let rowBg = "hover:bg-slate-50/70";
+
+          if (!isSubmitted) {
+            if (userVal === true) {
+              trueBtnClass = "border-blue-700 bg-blue-700 text-white font-bold shadow-xs";
+            } else if (userVal === false) {
+              falseBtnClass = "border-blue-700 bg-blue-700 text-white font-bold shadow-xs";
+            }
+          } else {
+            rowBg = isRight ? "bg-emerald-50/50" : "bg-red-50/40";
+            if (st.correct === true) {
+              trueBtnClass = "border-emerald-600 bg-emerald-600 text-white font-bold";
+            } else if (userVal === true && st.correct === false) {
+              trueBtnClass = "border-red-600 bg-red-600 text-white font-bold";
+            } else {
+              trueBtnClass = "border-slate-200 bg-slate-100 text-slate-400";
+            }
+
+            if (st.correct === false) {
+              falseBtnClass = "border-emerald-600 bg-emerald-600 text-white font-bold";
+            } else if (userVal === false && st.correct === true) {
+              falseBtnClass = "border-red-600 bg-red-600 text-white font-bold";
+            } else {
+              falseBtnClass = "border-slate-200 bg-slate-100 text-slate-400";
+            }
+          }
+
+          const rightBadge = isSubmitted
+            ? `<div class="mt-1 text-xs font-semibold ${isRight ? "text-emerald-700" : "text-red-700"}">${
+                isRight
+                  ? "✓ Chọn đúng"
+                  : (isAnswered ? `✗ Chọn sai (Đáp án: ${st.correct ? "Đúng" : "Sai"})` : `Chưa chọn (Đáp án: ${st.correct ? "Đúng" : "Sai"})`)
+              }</div>`
+            : "";
+
+          return `
+            <tr class="border-t border-slate-200 ${rowBg}">
+              <td class="py-3 px-3 sm:px-4 text-sm text-slate-800 leading-relaxed align-middle">
+                <span class="font-bold text-blue-700 mr-1">${label})</span>${escapeHtml(st.text)}
+                ${rightBadge}
+              </td>
+              <td class="py-3 px-1.5 sm:px-2 text-center align-middle w-[68px] sm:w-[88px] border-l border-slate-100">
+                <button
+                  type="button"
+                  ${isSubmitted ? "disabled" : ""}
+                  onclick="selectPart2('${q.id}', '${st.id}', true)"
+                  class="tf-btn w-full max-w-[68px] py-2 rounded-lg border text-xs sm:text-sm font-semibold cursor-pointer ${trueBtnClass}"
+                >
+                  Đúng
+                </button>
+              </td>
+              <td class="py-3 px-1.5 sm:px-2 text-center align-middle w-[68px] sm:w-[88px] border-l border-slate-100">
+                <button
+                  type="button"
+                  ${isSubmitted ? "disabled" : ""}
+                  onclick="selectPart2('${q.id}', '${st.id}', false)"
+                  class="tf-btn w-full max-w-[68px] py-2 rounded-lg border text-xs sm:text-sm font-semibold cursor-pointer ${falseBtnClass}"
+                >
+                  Sai
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join("");
+
+        const explainHtml = isSubmitted
+          ? `<div class="mt-4 rounded-xl p-3.5 text-sm bg-blue-50/70 border border-blue-200 text-slate-800 leading-relaxed">
+               <strong class="text-blue-900">Giải thích:</strong> ${escapeHtml(q.explanation || "")}
+             </div>`
+          : "";
+
+        return `
+          <article id="card-p2-${idx}" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 scroll-mt-32">
+            <div class="flex items-start gap-2.5 mb-3">
+              <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-blue-700 text-white text-xs font-bold shrink-0 mt-0.5">Câu ${idx + 1}</span>
+              <div class="text-sm sm:text-[15px] text-slate-800 leading-relaxed whitespace-pre-line">${escapeHtml(q.prompt)}</div>
+            </div>
+
+            <!-- Bảng Đúng / Sai 3 phần trên 1 hàng -->
+            <div class="mt-3 rounded-xl border border-slate-200 overflow-hidden">
+              <table class="w-full border-collapse table-fixed">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-700 text-xs sm:text-sm font-bold">
+                    <th class="py-2.5 px-3 sm:px-4 text-left">Mệnh đề</th>
+                    <th class="py-2.5 px-1 sm:px-2 text-center w-[68px] sm:w-[88px] border-l border-slate-200">Đúng</th>
+                    <th class="py-2.5 px-1 sm:px-2 text-center w-[68px] sm:w-[88px] border-l border-slate-200">Sai</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rowsHtml}
+                </tbody>
+              </table>
+            </div>
+            ${explainHtml}
+          </article>
+        `;
+      }).join("");
+    }
+
+    // Xử lý chọn đáp án
+    function selectPart1(questionId, optionId) {
+      if (isSubmitted) return;
+      userAnswers.part1[questionId] = optionId;
+      renderPart1();
+      updateSidebarAndProgress();
+    }
+
+    function selectPart2(questionId, statementId, value) {
+      if (isSubmitted) return;
+      if (!userAnswers.part2[questionId]) userAnswers.part2[questionId] = {};
+      userAnswers.part2[questionId][statementId] = value;
+      renderPart2();
+      updateSidebarAndProgress();
+    }
+
+    // Kiểm tra câu hỏi đã hoàn thành chưa
+    function isPart2Complete(q) {
+      const ans = userAnswers.part2[q.id] || {};
+      return q.statements.every(st => typeof ans[st.id] === "boolean");
+    }
+
+    function updateSidebarAndProgress() {
+      const p1Done = currentExam.part1.filter(q => Boolean(userAnswers.part1[q.id])).length;
+      const p2Done = currentExam.part2.filter(q => isPart2Complete(q)).length;
+      const total = currentExam.part1.length + currentExam.part2.length;
+      const done = p1Done + p2Done;
+
+      document.getElementById("headerProgress").textContent = `Đã làm: ${done}/${total}`;
+      document.getElementById("sidebarProgress").textContent = `${done} / ${total}`;
+      document.getElementById("mobileSidebarProgress").textContent = `Đã hoàn thành: ${done}/${total}`;
+
+      const buildGridHtml = (list, part) => {
+        if (list.length === 0) return "";
+        const title = part === "p1" ? "Phần I — Trắc nghiệm" : "Phần II — Đúng / Sai";
+        const btns = list.map((q, idx) => {
+          let cls = "bg-slate-100 text-slate-700 border-slate-200 hover:border-blue-400";
+          if (!isSubmitted) {
+            const completed = part === "p1" ? Boolean(userAnswers.part1[q.id]) : isPart2Complete(q);
+            if (completed) cls = "bg-blue-600 text-white border-blue-600";
+          } else {
+            if (part === "p1") {
+              cls = userAnswers.part1[q.id] === q.correct
+                ? "bg-emerald-600 text-white border-emerald-600"
+                : "bg-red-500 text-white border-red-500";
+            } else {
+              const ans = userAnswers.part2[q.id] || {};
+              const allRight = q.statements.every(st => ans[st.id] === st.correct);
+              cls = allRight
+                ? "bg-emerald-600 text-white border-emerald-600"
+                : "bg-amber-500 text-white border-amber-500";
+            }
+          }
+          return `
+            <button
+              onclick="scrollToQuestion('${part}', ${idx})"
+              class="h-9 rounded-lg border text-xs font-bold transition cursor-pointer ${cls}"
+            >
+              ${idx + 1}
+            </button>
+          `;
+        }).join("");
+
+        return `
+          <div>
+            <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">${title}</div>
+            <div class="grid grid-cols-5 gap-1.5">${btns}</div>
+          </div>
+        `;
+      };
+
+      const navHtml = buildGridHtml(currentExam.part1, "p1") + buildGridHtml(currentExam.part2, "p2");
+      document.getElementById("desktopNavContent").innerHTML = navHtml;
+      document.getElementById("mobileNavContent").innerHTML = navHtml;
+    }
+
+    function scrollToQuestion(part, idx) {
+      toggleDrawer(false);
+      const el = document.getElementById(`card-${part}-${idx}`);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function toggleDrawer(open) {
+      document.getElementById("mobileDrawer").classList.toggle("hidden", !open);
+    }
+
+    // =========================================================
+    // NỘP BÀI & CHẤM ĐIỂM
+    // =========================================================
+    function openConfirmSubmit() {
+      if (isSubmitted) return;
+      const p1Missing = currentExam.part1.filter(q => !userAnswers.part1[q.id]).length;
+      const p2Missing = currentExam.part2.filter(q => !isPart2Complete(q)).length;
+      const textEl = document.getElementById("confirmSubmitText");
+
+      if (p1Missing === 0 && p2Missing === 0) {
+        textEl.innerHTML = "Bạn đã hoàn thành <strong>tất cả</strong> câu hỏi. Bạn có chắc muốn nộp bài ngay?";
+      } else {
+        textEl.innerHTML = `Bạn còn <strong class="text-red-600">${p1Missing}</strong> câu Phần I và <strong class="text-red-600">${p2Missing}</strong> câu Phần II chưa hoàn thành đủ. Vẫn muốn nộp bài?`;
+      }
+      document.getElementById("confirmSubmitModal").classList.remove("hidden");
+    }
+
+    function closeConfirmSubmit() {
+      document.getElementById("confirmSubmitModal").classList.add("hidden");
+    }
+
+    function submitExam(auto = false) {
+      closeConfirmSubmit();
+      isSubmitted = true;
+      clearInterval(timerInterval);
+
+      // Chấm điểm Phần I
+      let p1Correct = 0;
+      const p1Total = currentExam.part1.length;
+      currentExam.part1.forEach(q => {
+        if (userAnswers.part1[q.id] === q.correct) p1Correct++;
+      });
+
+      // Chấm điểm Phần II (theo từng ý)
+      let p2Correct = 0;
+      let p2Total = 0;
+      currentExam.part2.forEach(q => {
+        const ans = userAnswers.part2[q.id] || {};
+        q.statements.forEach(st => {
+          p2Total++;
+          if (ans[st.id] === st.correct) p2Correct++;
+        });
+      });
+
+      // Tính điểm thang 10
+      let p1Score = 0;
+      let p2Score = 0;
+      if (p1Total > 0 && p2Total > 0) {
+        p1Score = (p1Correct / p1Total) * 5;
+        p2Score = (p2Correct / p2Total) * 5;
+      } else if (p1Total > 0) {
+        p1Score = (p1Correct / p1Total) * 10;
+      } else if (p2Total > 0) {
+        p2Score = (p2Correct / p2Total) * 10;
+      }
+      const totalScore = p1Score + p2Score;
+
+      document.getElementById("scoreValue").textContent = totalScore.toFixed(2);
+      document.getElementById("p1CorrectCount").textContent = p1Correct;
+      document.getElementById("p1TotalCount").textContent = p1Total;
+      document.getElementById("p1Score").textContent = p1Score.toFixed(2);
+      document.getElementById("p2CorrectCount").textContent = p2Correct;
+      document.getElementById("p2TotalCount").textContent = p2Total;
+      document.getElementById("p2Score").textContent = p2Score.toFixed(2);
+      document.getElementById("resultMeta").textContent = `Mã đề: ${currentExam.code} • Thời gian làm: ${formatTime(elapsedSeconds)}${auto ? " (Tự động nộp khi hết giờ)" : ""}`;
+
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // Khởi chạy ứng dụng
+    window.addEventListener("DOMContentLoaded", initDefaultExam);
+  </script>
+</body>
+</html>
